@@ -1,9 +1,8 @@
-const clockUrl = "https://worldtimeapi.org/api/timezone/Asia/Kolkata";
 
 // ========================================
 // DOM SELECTORS - initialized in init()
 // ========================================
-let providerSelect, dateInput, loadSlotsBtn, refreshBtn, slotsGrid, slotsHeadline, slotMeta, bookingsList, clearBookingsBtn, statProviders, statBookings, statClock, lastSync;
+let providerSelect, dateInput, loadSlotsBtn, refreshBtn, slotsGrid, slotsHeadline, slotMeta, bookingsList, clearBookingsBtn, statProviders, statBookings, statClock;
 let confirmModal, confirmTitle, confirmMeta, confirmBtn, notesInput;
 
 // ========================================
@@ -19,11 +18,9 @@ const mockSpecialists = [
 
 const state = {
   providers: mockSpecialists,
-  nowUtc: null,
   target: null,
   bookings: [],
   pendingSlot: null,
-  lastSyncTime: null,
 };
 
 // ========================================
@@ -62,49 +59,13 @@ function renderProviderSelect() {
   if (statProviders) statProviders.textContent = state.providers.length;
 }
 
-async function syncClock() {
-  try {
-    console.log("🕐 Syncing clock...");
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    
-    const res = await fetch(clockUrl, { signal: controller.signal });
-    clearTimeout(timeoutId);
-    
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    state.nowUtc = new Date(data.datetime);
-    state.lastSyncTime = new Date();
-
-    const timeStr = state.nowUtc.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-    if (statClock) statClock.textContent = timeStr;
-    
-    const syncStr = new Date().toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    if (lastSync) lastSync.textContent = `✓ Synced at ${syncStr}`;
-    console.log(`✅ Synced (${timeStr})`);
-  } catch (err) {
-    console.warn("⚠️ Using local time:", err.message);
-    state.nowUtc = new Date();
-    const timeStr = state.nowUtc.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-    if (statClock) statClock.textContent = timeStr;
-    if (lastSync) lastSync.textContent = `⟲ Local: ${timeStr}`;
-  }
+function updateClock() {
+  statClock.textContent = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
 }
 
 function setMinDate() {
   if (!dateInput) return;
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
   dateInput.min = today;
   dateInput.value = today;
 }
@@ -125,7 +86,7 @@ function buildSlots(date) {
 
 function isSlotDisabled(date, slotLabel) {
   const targetDate = new Date(`${date}T${slotLabel}:00+05:30`);
-  const now = state.nowUtc || new Date();
+  const now = new Date();
   if (targetDate < now) return true;
   
   return state.occupied.includes(slotLabel);
@@ -142,7 +103,7 @@ async function renderSlots(providerId, date) {
 
   state.target = { providerId: provider.id, providerName: provider.name, date };
   if (slotsHeadline) slotsHeadline.textContent = `Slots for ${provider.name}`;
-  if (slotMeta) slotMeta.textContent = `${new Date(date).toDateString()} • ${new Date().toLocaleTimeString("en-IN")}`;
+  if (slotMeta) slotMeta.textContent = date + " · IST";
 
   const target = state.target;
   slotsGrid.textContent = 'Checking availability…';
@@ -161,7 +122,9 @@ async function renderSlots(providerId, date) {
     const col = document.createElement("div");
     col.className = "col-6 col-xl-4";
 
-    const card = document.createElement("div");
+    const card = document.createElement("button");
+    card.type = "button";
+    card.disabled = slot.disabled;
     card.className = `slot-card h-100 ${slot.disabled ? "disabled" : ""}`;
     card.innerHTML = `
       <div class="fw-semibold">${slot.label}</div>
@@ -182,7 +145,7 @@ function openModal(provider, date, slotLabel) {
   if (confirmTitle) confirmTitle.textContent = provider.name;
   if (confirmMeta) confirmMeta.textContent = `${date} · ${slotLabel} IST`;
   if (notesInput) notesInput.value = "";
-  if (confirmModal) confirmModal.show();
+  if (confirmModal) confirmModal.showModal();
 }
 
 function renderBookings() {
@@ -208,7 +171,7 @@ function renderBookings() {
             <div class="small text-secondary">${booking.date} · ${booking.slot}</div>
             <div class="small text-muted"></div>
           </div>
-          <button class="btn btn-sm btn-outline-danger" data-id="${booking.id}">
+          <button class="btn btn-sm btn-outline-danger" aria-label="Cancel appointment" data-id="${booking.id}">
             <i class="bi bi-x"></i>
           </button>
         </div>
@@ -245,16 +208,14 @@ async function init() {
   statProviders = document.getElementById("statProviders");
   statBookings = document.getElementById("statBookings");
   statClock = document.getElementById("statClock");
-  lastSync = document.getElementById("lastSync");
 
   // Modal elements
-  confirmModal = new bootstrap.Modal(document.getElementById("confirmModal"));
+  confirmModal = document.getElementById("confirmModal");
   confirmTitle = document.getElementById("confirmTitle");
   confirmMeta = document.getElementById("confirmMeta");
   confirmBtn = document.getElementById("confirmBtn");
   notesInput = document.getElementById("notesInput");
 
-  console.log("🚀 Initializing Subham Scheduler...");
   
   // Load and display specialists immediately from pre-loaded mock data
   renderProviderSelect();
@@ -280,24 +241,11 @@ async function init() {
   }
   setMinDate();
 
-  // Show initial time
-  state.nowUtc = new Date();
-  const initialTime = state.nowUtc.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-  if (statClock) statClock.textContent = initialTime;
-  if (lastSync) lastSync.textContent = "⏳ Syncing...";
-
-  // Fetch fresh data from APIs in parallel
-  console.log("⏳ Updating from APIs...");
-  try {
-    await syncClock();
-    console.log("✅ Data updated!");
-  } catch (err) {
-    console.warn("⚠️ Some APIs offline, using local data");
-  }
+  updateClock();
+  setInterval(updateClock, 1000);
+  confirmModal.querySelectorAll('[data-close-dialog]').forEach(button =>
+    button.addEventListener('click', () => confirmModal.close())
+  );
 
   // Render bookings UI
   renderBookings();
@@ -314,7 +262,7 @@ async function init() {
         await api('bookings', 'POST', {providerId: provider.id, date, slot: slotLabel, notes: notesInput.value.trim()});
       } catch (error) { alert(error.message); }
       finally {
-        confirmModal.hide();
+        confirmModal.close();
         confirmBtn.disabled = false;
         await renderSlots(provider.id, date);
         try { await readBookings(); } catch (error) { alert(error.message); }
@@ -333,20 +281,16 @@ async function init() {
         alert("Select both specialist and date");
         return;
       }
-      await syncClock();
       renderSlots(providerId, date);
     });
   }
 
   if (refreshBtn) {
     refreshBtn.addEventListener("click", async () => {
-      console.log("🔄 Refreshing...");
-      await syncClock();
       if (state.target) renderSlots(state.target.providerId, state.target.date);
     });
   }
 
-  console.log("✅ Subham Scheduler ready!");
 }
 
 // Start app when DOM is ready
