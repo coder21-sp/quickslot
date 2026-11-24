@@ -1,6 +1,4 @@
-const rosterUrl = "https://jsonplaceholder.typicode.com/users?_limit=10";
 const clockUrl = "https://worldtimeapi.org/api/timezone/Asia/Kolkata";
-const emailServiceUrl = "https://jsonplaceholder.typicode.com/posts";
 
 // ========================================
 // DOM SELECTORS - initialized in init()
@@ -31,49 +29,24 @@ const state = {
 // ========================================
 // UTILITIES
 // ========================================
-function readBookings() {
-  const stored = localStorage.getItem("subham-bookings");
-  state.bookings = stored ? JSON.parse(stored) : [];
-}
-
-function saveBookings() {
-  localStorage.setItem("subham-bookings", JSON.stringify(state.bookings));
-  if (statBookings) statBookings.textContent = state.bookings.length;
-}
-
-async function fetchProviders() {
-  try {
-    console.log("📡 Fetching REAL specialists from JSONPlaceholder API...");
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    
-    const res = await fetch(rosterUrl, { signal: controller.signal });
-    clearTimeout(timeoutId);
-    
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-
-    const apiSpecialists = data.slice(0, 5).map((person) => ({
-      id: person.id,
-      name: person.name,
-      specialty: person.company?.bs || "Consultant",
-      city: person.address?.city || "Online",
-      email: person.email,
-      phone: person.phone,
-    }));
-
-    state.providers = apiSpecialists;
-    console.log(`✅ SUCCESS: Loaded ${apiSpecialists.length} REAL specialists from API:`);
-    apiSpecialists.forEach(p => console.log(`   - ${p.name} (${p.specialty}, ${p.city})`));
-    
-    statProviders.textContent = state.providers.length;
-    renderProviderSelect();
-  } catch (err) {
-    console.warn("⚠️ API failed (", err.message, "), using MOCK data as fallback");
-    state.providers = mockSpecialists;
-    if (statProviders) statProviders.textContent = state.providers.length;
-    renderProviderSelect();
+async function api(path, method = 'GET', body) {
+  const options = { method };
+  if (method !== 'GET') {
+    options.headers = { 'Content-Type': 'application/json' };
+    options.body = JSON.stringify(body || {});
   }
+  const response = await fetch('/api/' + path, options);
+  if (!response.ok) {
+    const details = await response.json().catch(() => ({}));
+    throw new Error(details.error || 'Booking service unavailable. Please refresh and try again.');
+  }
+  if (response.status !== 204) return response.json();
+}
+
+async function readBookings() {
+  state.bookings = await api('bookings');
+  statBookings.textContent = state.bookings.length;
+  renderBookings();
 }
 
 function renderProviderSelect() {
@@ -155,16 +128,10 @@ function isSlotDisabled(date, slotLabel) {
   const now = state.nowUtc || new Date();
   if (targetDate < now) return true;
   
-  const alreadyBooked = state.bookings.some(
-    (item) =>
-      item.date === date &&
-      item.slot === slotLabel &&
-      item.providerId === state.target?.providerId,
-  );
-  return alreadyBooked;
+  return state.occupied.includes(slotLabel);
 }
 
-function renderSlots(providerId, date) {
+async function renderSlots(providerId, date) {
   if (!slotsGrid) return;
   const provider = state.providers.find((p) => p.id === Number(providerId));
 
@@ -177,6 +144,16 @@ function renderSlots(providerId, date) {
   if (slotsHeadline) slotsHeadline.textContent = `Slots for ${provider.name}`;
   if (slotMeta) slotMeta.textContent = `${new Date(date).toDateString()} • ${new Date().toLocaleTimeString("en-IN")}`;
 
+  const target = state.target;
+  slotsGrid.textContent = 'Checking availability…';
+  try {
+    const occupied = await api('slots?' + new URLSearchParams({providerId, date}));
+    if (state.target !== target) return;
+    state.occupied = occupied;
+  } catch {
+    if (state.target === target) slotsGrid.textContent = 'Unable to load availability. Please refresh.';
+    return;
+  }
   const slots = buildSlots(date);
   slotsGrid.innerHTML = "";
 
@@ -227,9 +204,9 @@ function renderBookings() {
       card.innerHTML = `
         <div class="d-flex justify-content-between align-items-start gap-3">
           <div>
-            <div class="fw-semibold">${booking.provider}</div>
+            <div class="fw-semibold">${mockSpecialists.find(p => p.id === booking.providerId)?.name}</div>
             <div class="small text-secondary">${booking.date} · ${booking.slot}</div>
-            <div class="small text-muted">${booking.notes || "No notes"}</div>
+            <div class="small text-muted"></div>
           </div>
           <button class="btn btn-sm btn-outline-danger" data-id="${booking.id}">
             <i class="bi bi-x"></i>
@@ -237,39 +214,18 @@ function renderBookings() {
         </div>
       `;
 
+      card.querySelector(".text-muted").textContent = booking.notes || "No notes";
       card.querySelector("button").onclick = () => cancelBooking(booking.id);
       bookingsList.appendChild(card);
     });
 }
 
-function cancelBooking(id) {
-  state.bookings = state.bookings.filter((booking) => booking.id !== id);
-  saveBookings();
-  renderBookings();
-  if (state.target) {
-    renderSlots(state.target.providerId, state.target.date);
-  }
-}
-
-async function sendConfirmationEmail(booking) {
+async function cancelBooking(id) {
   try {
-    console.log("📧 Sending email...");
-    const payload = {
-      userId: booking.providerId,
-      title: `Appointment Confirmed - ${booking.provider}`,
-      body: `Appointment with ${booking.provider}\nDate: ${booking.date}\nTime: ${booking.slot} IST`,
-    };
-
-    const res = await fetch(emailServiceUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (res.ok) console.log("✅ Email queued");
-  } catch (err) {
-    console.warn("⚠️ Email failed, booking saved locally");
-  }
+    await api(id ? 'bookings/' + encodeURIComponent(id) : 'bookings', 'DELETE');
+    await readBookings();
+    if (state.target) await renderSlots(state.target.providerId, state.target.date);
+  } catch (error) { alert(error.message); }
 }
 
 // ========================================
@@ -304,7 +260,24 @@ async function init() {
   renderProviderSelect();
   
   // Load persistent bookings
-  readBookings();
+  try { await readBookings(); } catch {
+    bookingsList.textContent = 'Unable to load bookings. Reload to reconnect.';
+    return;
+  }
+  if (localStorage.getItem('subham-bookings')) {
+    const previous = document.createElement('details');
+    const label = document.createElement('summary');
+    label.textContent = 'Previous bookings on this device (local records only)';
+    previous.append(label);
+    try {
+      for (const record of JSON.parse(localStorage.getItem('subham-bookings'))) {
+        const line = document.createElement('p');
+        line.textContent = [record.provider, record.date, record.slot, record.notes].filter(Boolean).join(' · ');
+        previous.append(line);
+      }
+      bookingsList.after(previous);
+    } catch { /* Preserve unreadable local records. */ }
+  }
   setMinDate();
 
   // Show initial time
@@ -320,7 +293,7 @@ async function init() {
   // Fetch fresh data from APIs in parallel
   console.log("⏳ Updating from APIs...");
   try {
-    await Promise.all([fetchProviders(), syncClock()]);
+    await syncClock();
     console.log("✅ Data updated!");
   } catch (err) {
     console.warn("⚠️ Some APIs offline, using local data");
@@ -333,39 +306,24 @@ async function init() {
   // EVENT LISTENERS
   // ========================================
   if (confirmBtn) {
-    confirmBtn.addEventListener("click", () => {
-      if (!state.pendingSlot) return;
-
-      const payload = {
-        id: crypto.randomUUID(),
-        providerId: state.pendingSlot.provider.id,
-        provider: state.pendingSlot.provider.name,
-        specialty: state.pendingSlot.provider.specialty,
-        date: state.pendingSlot.date,
-        slot: state.pendingSlot.slotLabel,
-        notes: notesInput.value.trim(),
-      };
-
-      state.bookings.push(payload);
-      saveBookings();
-      renderSlots(state.pendingSlot.provider.id, state.pendingSlot.date);
-      renderBookings();
-      sendConfirmationEmail(payload);
-      confirmModal.hide();
-    });
-  }
-
-  if (clearBookingsBtn) {
-    clearBookingsBtn.addEventListener("click", () => {
-      if (!state.bookings.length) return;
-      if (confirm("Clear all bookings?")) {
-        state.bookings = [];
-        saveBookings();
-        readBookings();
-        if (state.target) renderSlots(state.target.providerId, state.target.date);
+    confirmBtn.addEventListener("click", async () => {
+      if (!state.pendingSlot || confirmBtn.disabled) return;
+      const { provider, date, slotLabel } = state.pendingSlot;
+      confirmBtn.disabled = true;
+      try {
+        await api('bookings', 'POST', {providerId: provider.id, date, slot: slotLabel, notes: notesInput.value.trim()});
+      } catch (error) { alert(error.message); }
+      finally {
+        confirmModal.hide();
+        confirmBtn.disabled = false;
+        await renderSlots(provider.id, date);
+        try { await readBookings(); } catch (error) { alert(error.message); }
       }
     });
   }
+  clearBookingsBtn.addEventListener('click', () => {
+    if (state.bookings.length && confirm('Cancel all your bookings?')) cancelBooking();
+  });
 
   if (loadSlotsBtn) {
     loadSlotsBtn.addEventListener("click", async () => {
