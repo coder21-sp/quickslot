@@ -1,15 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
-  --sb-primary: #667eea;
-  --sb-secondary: #764ba2;
-  --sb-dark: #1a0f3d;
-  --sb-light: #f5f3ff;
-  --sb-accent: #a78bfa;
+  --sb-primary: #a44221;
+  --sb-secondary: #873818;
+  --sb-dark: #42271e;
+  --sb-light: #fff8ee;
+  --sb-accent: #b96334;
   --sb-text: #2d2d2d;
   --sb-text-muted: #6b7280;
-  --sb-border: rgba(102, 126, 234, 0.15);
-  --sb-shadow: rgba(102, 126, 234, 0.2);
+  --sb-border: rgba(164, 66, 33, 0.15);
+  --sb-shadow: rgba(164, 66, 33, 0.2);
 }
 
 * {
@@ -19,7 +19,7 @@
 body {
   font-family: "Poppins", "Space Grotesk", sans-serif;
   color: var(--sb-text);
-  background: linear-gradient(135deg, #f5f3ff 0%, #e9e5ff 25%, #f0e8ff 50%, #f8f5ff 75%, #ffffff 100%);
+  background: linear-gradient(135deg, #fff8ee 0%, #f9e9d8 25%, #fff2e5 50%, #fcf7f0 75%, #ffffff 100%);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -29,7 +29,7 @@ body::before {
   position: fixed;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(102, 126, 234, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(164, 66, 33, 0.15) 0%, transparent 70%);
   top: -200px;
   left: -100px;
   pointer-events: none;
@@ -41,7 +41,7 @@ body::after {
   position: fixed;
   width: 400px;
   height: 400px;
-  background: radial-gradient(circle, rgba(118, 75, 162, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(135, 56, 24, 0.12) 0%, transparent 70%);
   bottom: -100px;
   right: -50px;
   pointer-events: none;
@@ -56,7 +56,7 @@ body::after {
 
 /* HERO SECTION */
 .qs-hero {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.06) 100%);
+  background: linear-gradient(135deg, rgba(164, 66, 33, 0.08) 0%, rgba(135, 56, 24, 0.06) 100%);
   border: 2px solid var(--sb-border);
   border-radius: 32px;
   padding: 48px 40px;
@@ -71,7 +71,7 @@ body::after {
   position: absolute;
   width: 300px;
   height: 300px;
-  background: linear-gradient(45deg, rgba(167, 139, 250, 0.1), transparent);
+  background: linear-gradient(45deg, rgba(185, 99, 52, 0.1), transparent);
   border-radius: 50%;
   top: -100px;
   right: -80px;
@@ -93,7 +93,7 @@ body::after {
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a78bfa 100%);
+  background: linear-gradient(135deg, #a44221 0%, #873818 50%, #b96334 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -115,7 +115,7 @@ body::after {
   border-radius: 20px;
   padding: 16px 20px;
   min-width: 150px;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.12);
+  box-shadow: 0 8px 24px rgba(164, 66, 33, 0.12);
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
 }
@@ -164,14 +164,14 @@ body::after {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.2);
+  background: linear-gradient(135deg, #a44221, #873818);
+  box-shadow: 0 0 0 5px rgba(164, 66, 33, 0.2);
   animation: pulse-dot 2s ease-in-out infinite;
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.2); }
-  50% { box-shadow: 0 0 0 8px rgba(102, 126, 234, 0.1); }
+  0%, 100% { box-shadow: 0 0 0 5px rgba(164, 66, 33, 0.2); }
+  50% { box-shadow: 0 0 0 8px rgba(164, 66, 33, 0.1); }
 }
 
 /* CARDS */
@@ -228,12 +228,12 @@ textarea.form-control {
 .form-control:focus,
 textarea.form-control:focus {
   border-color: var(--sb-primary);
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+  box-shadow: 0 0 0 4px rgba(164, 66, 33, 0.15);
   background: white;
 }
 
 .form-select:disabled {
-  background: rgba(245, 243, 255, 0.5);
+  background: rgba(255, 248, 238, 0.5);
   color: var(--sb-text-muted);
 }
 
@@ -250,14 +250,14 @@ textarea.form-control:focus {
 .btn-primary {
   background: linear-gradient(135deg, var(--sb-primary), var(--sb-secondary));
   color: white;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 24px rgba(164, 66, 33, 0.4);
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background: linear-gradient(135deg, #5568d3, #6d3f93);
+  background: linear-gradient(135deg, #843112, #702f14);
   color: white;
-  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+  box-shadow: 0 12px 32px rgba(164, 66, 33, 0.5);
   transform: translateY(-2px);
 }
 
@@ -268,7 +268,7 @@ textarea.form-control:focus {
 }
 
 .btn-outline-primary:hover {
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(164, 66, 33, 0.1);
   border-color: var(--sb-secondary);
   color: var(--sb-secondary);
 }
@@ -316,7 +316,7 @@ textarea.form-control:focus {
 }
 
 #slotsGrid .col-12.text-center.text-secondary {
-  background: rgba(245, 243, 255, 0.7);
+  background: rgba(255, 248, 238, 0.7);
   border: 2px dashed var(--sb-border);
   border-radius: 20px;
   padding: 24px;
@@ -324,7 +324,7 @@ textarea.form-control:focus {
 }
 
 #bookingsList .text-secondary.small {
-  background: rgba(245, 243, 255, 0.7);
+  background: rgba(255, 248, 238, 0.7);
   border: 1.5px dashed var(--sb-border);
   border-radius: 16px;
   padding: 16px;
@@ -341,12 +341,12 @@ textarea.form-control:focus {
 }
 
 .modal-header {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  background: linear-gradient(135deg, rgba(164, 66, 33, 0.05) 0%, rgba(135, 56, 24, 0.05) 100%);
   border-bottom: 1px solid var(--sb-border) !important;
 }
 
 .modal-footer {
-  background: rgba(245, 243, 255, 0.5);
+  background: rgba(255, 248, 238, 0.5);
   border-top: 1px solid var(--sb-border) !important;
 }
 
@@ -407,7 +407,7 @@ textarea.form-control:focus {
   align-items: center;
   gap: 8px;
   padding: 20px 16px;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.06) 0%, rgba(118, 75, 162, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(164, 66, 33, 0.06) 0%, rgba(135, 56, 24, 0.04) 100%);
   border: 2px solid var(--sb-border);
   border-radius: 18px;
   cursor: pointer;
@@ -418,8 +418,8 @@ textarea.form-control:focus {
 
 .slot-card:not(.disabled):hover {
   border-color: var(--sb-primary);
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.12) 0%, rgba(118, 75, 162, 0.08) 100%);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+  background: linear-gradient(135deg, rgba(164, 66, 33, 0.12) 0%, rgba(135, 56, 24, 0.08) 100%);
+  box-shadow: 0 8px 24px rgba(164, 66, 33, 0.25);
   transform: translateY(-4px);
 }
 
@@ -451,7 +451,7 @@ textarea.form-control:focus {
    BOOKING CARDS - Confirmed Appointments
    ======================================== */
 .booking-card {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.04) 0%, rgba(118, 75, 162, 0.02) 100%);
+  background: linear-gradient(135deg, rgba(164, 66, 33, 0.04) 0%, rgba(135, 56, 24, 0.02) 100%);
   border: 1.5px solid var(--sb-border);
   border-radius: 16px;
   padding: 16px;
@@ -464,8 +464,8 @@ textarea.form-control:focus {
 
 .booking-card:hover {
   border-color: var(--sb-primary);
-  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.15);
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.04) 100%);
+  box-shadow: 0 6px 16px rgba(164, 66, 33, 0.15);
+  background: linear-gradient(135deg, rgba(164, 66, 33, 0.08) 0%, rgba(135, 56, 24, 0.04) 100%);
 }
 
 .booking-card .fw-semibold {
