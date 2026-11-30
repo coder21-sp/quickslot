@@ -504,3 +504,5 @@ textarea.form-control:focus {
 #confirmModal::backdrop { background: rgb(0 0 0 / 45%); }
 #confirmModal .modal-dialog { margin: 0; min-height: auto; pointer-events: auto; }
 .slot-card { width: 100%; }
+
+body{background:#fffaf4}body::before,body::after{display:none}.schedule-heading{border-bottom:2px solid var(--sb-primary);padding-bottom:1rem}.schedule-heading .qs-stat{background:none;box-shadow:none;border:0;padding:0}.schedule-heading .qs-subtitle{margin-bottom:1rem!important}.slot-card{border-radius:4px;background:#fff;box-shadow:none;font-variant-numeric:tabular-nums}.slot-card:not(.disabled):hover{transform:none;box-shadow:none;background:#faeadc}.card.shadow-sm{box-shadow:none!important;border:1px solid #ded3c7!important;border-radius:6px!important}
